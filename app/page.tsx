@@ -62,7 +62,7 @@ export default function Home() {
           </div>
         </div>
         <div className="hero-bottom">
-          <span className="hero-location"><MapPin size={14} /> JAPARATUBA · SERGIPE</span>
+          <span className="hero-location"><MapPin size={14} /> SERGIPE · BRASIL</span>
           <a href="#paróquia" className="scroll-cue"><span>ROLE PARA CONHECER</span><span className="scroll-line" /></a>
           <span className="hero-index">01 <i /> 04</span>
         </div>

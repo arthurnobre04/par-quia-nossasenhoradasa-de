@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, Menu, X, Cross, Heart, MapPin } from "lucide-react";
 
 const links = [
@@ -11,6 +11,56 @@ const links = [
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = heroRef.current;
+    if (!root) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    if (reduced || !finePointer) return;
+
+    let frame = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let active = false;
+
+    const animate = () => {
+      currentX += (targetX - currentX) * 0.075;
+      currentY += (targetY - currentY) * 0.075;
+      root.style.setProperty("--pointer-x", currentX.toFixed(2) + "px");
+      root.style.setProperty("--pointer-y", currentY.toFixed(2) + "px");
+      if (active || Math.abs(currentX - targetX) > 0.1 || Math.abs(currentY - targetY) > 0.1) {
+        frame = window.requestAnimationFrame(animate);
+      } else {
+        frame = 0;
+      }
+    };
+
+    const onMove = (event: PointerEvent) => {
+      const rect = root.getBoundingClientRect();
+      targetX = ((event.clientX - rect.left) / rect.width - 0.5) * 18;
+      targetY = ((event.clientY - rect.top) / rect.height - 0.5) * 14;
+      active = true;
+      if (!frame) frame = window.requestAnimationFrame(animate);
+    };
+    const onLeave = () => {
+      active = false;
+      targetX = 0;
+      targetY = 0;
+      if (!frame) frame = window.requestAnimationFrame(animate);
+    };
+
+    root.addEventListener("pointermove", onMove);
+    root.addEventListener("pointerleave", onLeave);
+    return () => {
+      root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerleave", onLeave);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -46,19 +96,27 @@ export default function Home() {
         </button>
       </header>
 
-      <section className="hero" aria-labelledby="hero-title">
+      <section className="hero hero-cinematic" aria-labelledby="hero-title" ref={heroRef}>
+        <div className="hero-photo-wrap" aria-hidden="true">
+          <div className="hero-photo-layer" />
+          <div className="hero-photo-bluewash" />
+        </div>
+        <div className="hero-grain" aria-hidden="true" />
         <div className="hero-atmosphere" aria-hidden="true">
           <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" /><div className="hero-light" />
           <div className="hero-monogram"><Cross size={112} strokeWidth={0.55} /></div>
           <div className="hero-vertical-label">FÉ · COMUNIDADE · SERVIÇO</div>
         </div>
-        <div className="hero-content">
-          <div className="eyebrow hero-eyebrow"><span className="eyebrow-line" /> BEM-VINDO À NOSSA COMUNIDADE</div>
-          <h1 id="hero-title">Uma casa de fé.<br /><span>Um lugar para pertencer.</span></h1>
-          <p>Um espaço de encontro com Deus, de cuidado e de comunhão. Conheça a história e a vida da nossa paróquia.</p>
-          <div className="hero-actions">
-            <a className="button button-light" href="#paróquia">Conheça a paróquia <ArrowDown size={16} /></a>
-            <a className="hero-secondary-link" href="/entrar">Acesso da comunidade <ArrowRight size={15} /></a>
+        <div className="hero-content hero-editorial-content">
+          <div className="eyebrow hero-eyebrow"><span className="eyebrow-line" /> JAPARATUBA · SERGIPE</div>
+          <p className="hero-overline">PARÓQUIA NOSSA SENHORA DA SAÚDE</p>
+          <h1 id="hero-title">SAÚDE<span className="hero-title-period">.</span></h1>
+          <div className="hero-glass-panel">
+            <p>Uma comunidade de fé, história e acolhimento. Um lugar onde a devoção se transforma em encontro e caminhada.</p>
+            <div className="hero-actions">
+              <a className="button button-light" href="#paróquia">Conheça nossa história <ArrowDown size={16} /></a>
+              <a className="hero-secondary-link" href="#comunidade">Conheça a paróquia <ArrowRight size={15} /></a>
+            </div>
           </div>
         </div>
         <div className="hero-bottom">
